@@ -19,7 +19,7 @@ const Header = () => {
         aria-current={current === page ? 'page' : undefined}
         className={`tab-focus-outline px-3.5 py-2.5 text-[15px] font-medium ${
           current === page
-            ? 'font-semibold text-accent underline decoration-2 underline-offset-[6px] hover:text-accent'
+            ? 'font-semibold text-ink-6 underline decoration-2 underline-offset-[6px] hover:text-ink-6'
             : 'text-ink-5 hover:text-ink-6'
         }`}
       >

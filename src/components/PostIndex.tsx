@@ -18,15 +18,15 @@ const CategoryFilter = ({ taxonomy, selected }: { taxonomy: Taxonomy; selected?:
       <a
         aria-current={isSelected ? 'page' : undefined}
         className={`tab-focus-outline inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
-          isSelected
-            ? 'border-accent bg-accent text-accent-ink hover:text-accent-ink'
-            : color
-              ? 'cat-pill border-transparent hover:opacity-80'
+          color
+            ? `cat-pill ${isSelected ? 'border-current' : 'border-transparent hover:opacity-80'}`
+            : isSelected
+              ? 'border-ink-6 bg-surface text-ink-6 hover:text-ink-6'
               : 'border-ink-3 bg-surface text-ink-6 hover:border-ink-4 hover:text-ink-6'
         }`}
-        style={color && !isSelected ? ({ '--cat': color } as React.CSSProperties) : undefined}
+        style={color ? ({ '--cat': color } as React.CSSProperties) : undefined}
       >
-        {color && <span aria-hidden="true" className="cat-dot" style={{ background: isSelected ? 'currentColor' : color }} />}
+        {color && <span aria-hidden="true" className="cat-dot" style={{ background: color }} />}
         {label}
         <span className="font-medium opacity-75">{count}</span>
       </a>
@@ -50,7 +50,7 @@ const PopularTags = ({ taxonomy }: { taxonomy: Taxonomy }) => (
       <TagPill key={name} name={name} count={count} href={`/tags/${name}`} />
     ))}
     <Link href="/tags">
-      <a className="tab-focus-outline inline-flex min-h-8 items-center px-1.5 text-[13px] font-semibold text-accent hover:text-accent">
+      <a className="tab-focus-outline inline-flex min-h-8 items-center px-1.5 text-[13px] font-semibold text-ink-6 hover:text-ink-4">
         All {taxonomy.tags.length} tags →
       </a>
     </Link>

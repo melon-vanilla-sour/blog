@@ -70,7 +70,7 @@ const MobileNavigation = () => {
         onClick={() => setIsOpen(false)}
         className={`flex items-center px-6 py-4 border-b border-ink-2 text-base transition-colors no-underline hover:no-underline ${
           currentPage === page
-            ? 'bg-accent-soft text-accent font-semibold hover:text-accent'
+            ? 'bg-ink-1 text-ink-6 font-semibold underline underline-offset-4 hover:text-ink-6'
             : 'text-ink-5 hover:text-ink-6 hover:bg-ink-1'
         }`}
       >

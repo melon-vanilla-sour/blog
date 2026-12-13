@@ -25,9 +25,9 @@ function Projects() {
                 <img src={project.imgSrc} alt="" loading="lazy" className="size-full object-cover object-top" />
               </div>
               <div className="flex flex-col gap-1.5 px-5 pb-5 pt-4">
-                <h2 className="font-display text-[22px] font-bold tracking-tight text-ink-6 group-hover:text-accent">{project.name}</h2>
+                <h2 className="font-display text-[22px] font-bold tracking-tight text-ink-6">{project.name}</h2>
                 <p className="text-[15px] text-ink-4">{project.description}</p>
-                <span className="mt-2 text-sm font-semibold text-accent">Read the write-up →</span>
+                <span className="mt-2 text-sm font-semibold text-ink-6">Read the write-up →</span>
               </div>
             </a>
           </Link>

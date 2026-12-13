@@ -41,7 +41,7 @@ function Categories({ categories, total }) {
               <div className="flex items-baseline justify-between gap-3 px-5 pb-1 pt-4">
                 <span className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="cat-dot size-3" style={{ background: category.color }} />
-                  <span className="font-display text-[22px] font-bold tracking-tight text-ink-6 group-hover:text-accent">
+                  <span className="font-display text-[22px] font-bold tracking-tight text-ink-6">
                     {capitalizeString(category.name)}
                   </span>
                 </span>

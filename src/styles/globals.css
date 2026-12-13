@@ -93,7 +93,7 @@
     line-height: 1.55;
   }
   a {
-    @apply text-ink-6 no-underline transition-colors hover:text-accent;
+    @apply text-ink-6 no-underline transition-colors hover:text-ink-4;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display text-ink-6;
@@ -132,7 +132,7 @@
     @apply inline-flex items-center gap-1.5 rounded-full border border-ink-2 bg-surface px-3 min-h-8 text-[13px] text-ink-5 transition-colors hover:border-ink-3 hover:text-ink-6;
   }
   .back-link {
-    @apply inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:text-accent;
+    @apply inline-flex min-h-11 items-center text-sm font-semibold text-ink-6 hover:text-ink-4;
   }
   .tab-focus-outline:focus-visible {
     @apply outline-2 outline-accent outline-offset-2;

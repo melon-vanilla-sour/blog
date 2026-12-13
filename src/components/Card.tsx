@@ -26,7 +26,7 @@ const Card = ({ post, colorMap = {} }: { post: string; colorMap?: Record<string,
 
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
             <span className="text-xs text-ink-4 sm:hidden">{created && dayjs(created).format('DD MMM YYYY')}</span>
-            <h2 className="line-clamp-2 font-display text-lg font-semibold leading-snug text-ink-6 transition-colors group-hover:text-accent sm:text-[21px]">
+            <h2 className="line-clamp-2 font-display text-lg font-semibold leading-snug text-ink-6 sm:text-[21px]">
               {title}
             </h2>
             {category && <CategoryChip category={category} color={colorMap[category]} />}

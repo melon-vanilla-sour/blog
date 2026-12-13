@@ -25,7 +25,7 @@ const Pagination = ({ totalPages, currentPage }: { totalPages: number; currentPa
               aria-current={isActive ? 'page' : undefined}
               className={`${box} w-11 ${
                 isActive
-                  ? 'bg-accent text-accent-ink hover:text-accent-ink'
+                  ? 'border-2 border-ink-6 bg-surface text-ink-6 hover:text-ink-6'
                   : 'border border-ink-3 bg-surface text-ink-6 hover:border-ink-4'
               }`}
             >

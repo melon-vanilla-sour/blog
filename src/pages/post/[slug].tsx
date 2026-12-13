@@ -126,7 +126,7 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
     ),
     a: ({ node, href, ...props }) => (
       <a
-        className="text-accent underline decoration-1 underline-offset-[3px] hover:decoration-2"
+        className="text-ink-6 underline decoration-1 underline-offset-[3px] hover:decoration-2 hover:text-ink-6"
         target={isInternalLink(href) ? '_self' : '_blank'}
         href={href}
         {...props}
@@ -230,7 +230,7 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
           </div>
         </header>
 
-        <div className="font-serif text-lg leading-[1.7] text-ink-5 sm:text-[19px]">
+        <div className="font-serif text-lg leading-[1.7] text-ink-5 [overflow-wrap:anywhere] sm:text-[19px]">
           <MDXRemote {...post} components={components} />
         </div>
 
