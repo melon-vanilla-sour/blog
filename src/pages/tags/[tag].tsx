@@ -1,53 +1,47 @@
-import Link from 'next/link'
+import Head from 'next/head'
 import matter from 'gray-matter'
 
-import { capitalizeString, filterDraftPosts } from '../../lib/utils'
+import { filterDraftPosts, reorderByDate } from '../../lib/utils'
 import { getCachedContent } from '../../lib/remoteMd'
+import { getTaxonomy } from '../../lib/taxonomy'
 
-import Card, { buildCategoryColorMap } from '../../components/Card'
-import { Tag as Chip } from '../../components/deco'
+import PostIndex from '../../components/PostIndex'
+import { BackLink } from '../../components/deco'
 
 export const getStaticPaths = async () => {
   let markdownContent = await getCachedContent()
   markdownContent = filterDraftPosts(markdownContent)
-  const tags = []
-  markdownContent.map((post) => {
-    const { data: { tags: tagsInPost = [] } } = matter(post.value)
-    tagsInPost.forEach((tag) => { if (!tags.includes(tag)) tags.push(tag) })
-  })
+  const tags = getTaxonomy(markdownContent).tags.map((t) => t.name)
   return { paths: tags.map((tag) => ({ params: { tag } })), fallback: false }
 }
 
 export const getStaticProps = async ({ params }) => {
   let markdownContent = await getCachedContent()
-  markdownContent = filterDraftPosts(markdownContent)
-  const colorMap = buildCategoryColorMap(markdownContent)
-  markdownContent = markdownContent.filter((post) => {
-    const { data: { tags: tagsInPost = [] } } = matter(post.value)
-    return tagsInPost.includes(params.tag)
-  })
-  return { props: { tag: params.tag, posts: markdownContent, colorMap } }
+  markdownContent = reorderByDate(filterDraftPosts(markdownContent))
+  const taxonomy = getTaxonomy(markdownContent)
+  const posts = markdownContent.filter((post) => (matter(post.value).data.tags ?? []).includes(params.tag))
+  return { props: { tag: params.tag, posts, taxonomy } }
 }
 
-function Tag({ tag, posts, colorMap }) {
+function Tag({ tag, posts, taxonomy }) {
   return (
     <>
-      <div className="flex items-center gap-3 mb-4">
-        <h1 className="display-heading text-3xl sm:text-4xl">{capitalizeString(tag)}</h1>
-        <Chip variant="solid">Tag</Chip>
-        <span className="ml-auto text-sm text-ink-4">{posts.length} posts</span>
-      </div>
-      <div className="flex flex-col border-t border-ink-2 mb-6">
-        {posts && posts.map((post) => <Card post={post.value} key={post.value} colorMap={colorMap} />)}
-      </div>
-      <div className="flex gap-2">
-        <Link href="/posts/1">
-          <a className="btn tab-focus-outline no-underline hover:no-underline text-sm">← All posts</a>
-        </Link>
-        <Link href="/tags">
-          <a className="btn tab-focus-outline no-underline hover:no-underline text-sm">Tags</a>
-        </Link>
-      </div>
+      <Head>
+        <title>{`#${tag} · Melon Sour`}</title>
+      </Head>
+      <PostIndex
+        title={`#${tag}`}
+        countLabel={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`}
+        taxonomy={taxonomy}
+        selectedCategory="__none__"
+        posts={posts}
+        footer={
+          <div className="mt-8 flex flex-wrap gap-6">
+            <BackLink href="/posts/1">All posts</BackLink>
+            <BackLink href="/tags">All tags</BackLink>
+          </div>
+        }
+      />
     </>
   )
 }

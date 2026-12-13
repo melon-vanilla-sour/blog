@@ -1,17 +1,14 @@
-import Link from 'next/link'
-
-import { postsPerPage } from '../../lib/remoteMd'
+import { getCachedContent, postsPerPage } from '../../lib/remoteMd'
 import { filterDraftPosts, reorderByDate } from '../../lib/utils'
-import { getCachedContent } from '../../lib/remoteMd'
+import { getTaxonomy } from '../../lib/taxonomy'
 
 import Pagination from '../../components/Pagination'
-import Card, { buildCategoryColorMap } from '../../components/Card'
+import PostIndex from '../../components/PostIndex'
 
 export const getStaticPaths = async () => {
   let markdownContent = await getCachedContent()
   markdownContent = filterDraftPosts(markdownContent)
-  const total = markdownContent.length
-  const totalPages = Math.ceil(total / postsPerPage)
+  const totalPages = Math.ceil(markdownContent.length / postsPerPage)
   const paths = []
   for (let page = 1; page <= totalPages; page++) {
     paths.push({ params: { page: page.toString() } })
@@ -21,41 +18,24 @@ export const getStaticPaths = async () => {
 
 export const getStaticProps = async ({ params }: { params: { page: number } }) => {
   let markdownContent = await getCachedContent()
-  markdownContent = filterDraftPosts(markdownContent)
-  const colorMap = buildCategoryColorMap(markdownContent)
-  markdownContent = reorderByDate(markdownContent)
+  markdownContent = reorderByDate(filterDraftPosts(markdownContent))
+  const taxonomy = getTaxonomy(markdownContent)
   const upperBound = params.page * postsPerPage
-  const lowerBound = upperBound - postsPerPage
-  const targetPosts = markdownContent.slice(lowerBound, upperBound)
-  const total = markdownContent.length
-  const totalPages = Math.ceil(total / postsPerPage)
-  const currentPage = params.page
-  return { props: { posts: targetPosts, totalPages, currentPage, total, colorMap } }
+  const posts = markdownContent.slice(upperBound - postsPerPage, upperBound)
+  const totalPages = Math.ceil(markdownContent.length / postsPerPage)
+  return { props: { posts, totalPages, currentPage: params.page, taxonomy } }
 }
 
-function Posts({ posts, totalPages, currentPage, total, colorMap }: { posts; totalPages: number; currentPage: number; total: number; colorMap: Record<string, string> }) {
+function Posts({ posts, totalPages, currentPage, taxonomy }) {
   return (
-    <>
-      <div className="flex items-baseline gap-3 mb-4">
-        <h1 className="display-heading text-4xl sm:text-5xl">Posts</h1>
-        <span className="ml-auto text-sm text-ink-4">{total} posts</span>
-      </div>
-
-      <div className="flex gap-2 mb-4">
-        <Link href="/categories">
-          <a className="btn tab-focus-outline no-underline hover:no-underline flex-1 text-center text-sm">Categories</a>
-        </Link>
-        <Link href="/tags">
-          <a className="btn tab-focus-outline no-underline hover:no-underline flex-1 text-center text-sm">Tags</a>
-        </Link>
-      </div>
-
-      <div className="flex flex-col border-t border-ink-2">
-        {posts && posts.map((post) => <Card post={post.value} key={post.value} colorMap={colorMap} />)}
-      </div>
-
-      <Pagination totalPages={totalPages} currentPage={currentPage} />
-    </>
+    <PostIndex
+      title="Posts"
+      intro="Reviews, build logs and Blender experiments, newest first."
+      countLabel={`${taxonomy.total} posts`}
+      taxonomy={taxonomy}
+      posts={posts}
+      footer={<Pagination totalPages={totalPages} currentPage={currentPage} />}
+    />
   )
 }
 

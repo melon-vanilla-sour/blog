@@ -2,42 +2,14 @@ import Link from 'next/link'
 import dayjs from 'dayjs'
 import matter from 'gray-matter'
 
-import { capitalizeString, doNotRender, getImageUrls, getSlugFromTitle } from '../lib/utils'
-import { Tag } from './deco'
+import { doNotRender, getImageUrls } from '../lib/utils'
+import { CategoryChip } from './deco'
 
-/*
- * Catppuccin spectrum highlight layer: each category gets a stable accent
- * color, applied only to small chip text/borders (doc §7 2026-07-23).
- */
-const SPECTRUM = [
-  '--color-ctp-green',     '--color-ctp-red',       '--color-ctp-teal',
-  '--color-ctp-peach',     '--color-ctp-blue',      '--color-ctp-yellow',
-  '--color-ctp-mauve',     '--color-ctp-flamingo',  '--color-ctp-sky',
-  '--color-ctp-maroon',    '--color-ctp-lavender',  '--color-ctp-rosewater',
-  '--color-ctp-sapphire',  '--color-ctp-pink',
-]
-
-export const buildCategoryColorMap = (posts: { value: string }[]): Record<string, string> => {
-  const categories = Array.from(new Set(
-    posts.map(p => matter(p.value).data.category ?? '').filter(Boolean)
-  )).sort()
-  return Object.fromEntries(
-    categories.map((cat, i) => [cat, `var(${SPECTRUM[i % SPECTRUM.length]})`])
-  )
-}
-
-export const CardTextContainer = ({ children, className = '', ...props }) => {
-  return (
-    <div className={`flex flex-col justify-center p-3 gap-1.5 ${className}`} {...props}>
-      {children}
-    </div>
-  )
-}
-
+/* One post in a post list: date, title, category pill and thumbnail. */
 const Card = ({ post, colorMap = {} }: { post: string; colorMap?: Record<string, string> }) => {
   const {
     content,
-    data: { title = '', slug = '', category = '', tags = [], created },
+    data: { title = '', slug = '', category = '', created },
   } = matter(post)
   const thumbnail = getImageUrls(content) ? getImageUrls(content)[0] : null
   if (doNotRender(slug)) {
@@ -46,35 +18,22 @@ const Card = ({ post, colorMap = {} }: { post: string; colorMap?: Record<string,
   return (
     <div className="tab-focus-outline-nested border-b border-ink-2">
       <Link href={`/post/${slug}`}>
-        <a className="group flex items-center gap-4 py-5 px-2 -mx-2 no-underline hover:no-underline hover:bg-ink-1 transition-colors">
-          <div className="hidden sm:flex flex-col w-[5.5rem] shrink-0 gap-0.5">
-            <span className="text-ink-6 font-semibold text-base">
-              {created && dayjs(created).format('DD MMM')}
-            </span>
-            <span className="text-ink-4 text-sm">
-              {created && dayjs(created).format('YYYY')}
-            </span>
+        <a className="group flex items-center gap-4 py-5 sm:gap-6">
+          <div className="hidden w-[76px] shrink-0 flex-col sm:flex">
+            <span className="font-semibold text-ink-6">{created && dayjs(created).format('DD MMM')}</span>
+            <span className="text-sm text-ink-4">{created && dayjs(created).format('YYYY')}</span>
           </div>
 
-          <div className="flex flex-col flex-1 gap-2 min-w-0">
-            <h2 className="text-ink-6 text-lg sm:text-xl font-semibold leading-snug line-clamp-2 group-hover:underline">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+            <span className="text-xs text-ink-4 sm:hidden">{created && dayjs(created).format('DD MMM YYYY')}</span>
+            <h2 className="line-clamp-2 font-display text-lg font-semibold leading-snug text-ink-6 transition-colors group-hover:text-accent sm:text-[21px]">
               {title}
             </h2>
-            <div>
-              {category && (
-                <Tag style={colorMap[category] ? { color: colorMap[category], borderColor: colorMap[category] } : undefined}>
-                  {capitalizeString(category)}
-                </Tag>
-              )}
-            </div>
+            {category && <CategoryChip category={category} color={colorMap[category]} />}
           </div>
 
-          <div className="w-28 sm:w-40 aspect-[3/2] shrink-0 overflow-hidden">
-            <img
-              src={thumbnail ?? '/ogp.png'}
-              alt=""
-              className="w-full h-full object-cover brightness-90 saturate-[1.1]"
-            />
+          <div className="aspect-[3/2] w-28 shrink-0 overflow-hidden rounded-[10px] bg-ink-1 sm:w-36">
+            <img src={thumbnail ?? '/ogp.png'} alt="" loading="lazy" className="size-full object-cover" />
           </div>
         </a>
       </Link>

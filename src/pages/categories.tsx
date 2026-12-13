@@ -1,60 +1,59 @@
-import matter from 'gray-matter'
+import Head from 'next/head'
 import Link from 'next/link'
+import matter from 'gray-matter'
 
-import { capitalizeString, filterDraftPosts, getImageUrls } from '../lib/utils'
+import { capitalizeString, filterDraftPosts, getImageUrls, reorderByDate } from '../lib/utils'
 import { getCachedContent } from '../lib/remoteMd'
-import { buildCategoryColorMap } from '../components/Card'
-import { Tag } from '../components/deco'
+import { getTaxonomy } from '../lib/taxonomy'
+import { BackLink, PageTitle } from '../components/deco'
 
 export const getStaticProps = async () => {
   let markdownContent = await getCachedContent()
-  markdownContent = filterDraftPosts(markdownContent)
-  const categories = []
-  const thumbnails = {}
-  markdownContent.map((post) => {
-    const { content, data: { category = '' } } = matter(post.value)
-    if (category && !categories.includes(category)) {
-      categories.push(category)
-      thumbnails[category] = getImageUrls(content) ? getImageUrls(content)[0] : null
-    } else if (category && thumbnails[category] == null) {
-      thumbnails[category] = getImageUrls(content) ? getImageUrls(content)[0] : null
-    }
+  markdownContent = reorderByDate(filterDraftPosts(markdownContent))
+  const taxonomy = getTaxonomy(markdownContent)
+  // Newest post in each category supplies its thumbnail and "Latest" line
+  const categories = taxonomy.categories.map(({ name, count }) => {
+    const latest = markdownContent.find((post) => matter(post.value).data.category === name)
+    const { content, data } = matter(latest.value)
+    const images = getImageUrls(content)
+    return { name, count, color: taxonomy.colorMap[name], latestTitle: data.title ?? '', thumbnail: images ? images[0] : null }
   })
-  const colorMap = buildCategoryColorMap(markdownContent)
-  return { props: { categories, latestPostThumbnails: thumbnails, colorMap } }
+  return { props: { categories, total: taxonomy.total } }
 }
 
-function Categories({ categories, latestPostThumbnails, colorMap }) {
+function Categories({ categories, total }) {
   return (
     <>
-      <h1 className="display-heading text-4xl sm:text-5xl mb-4">Categories</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        {categories && categories.map((category) => (
-          <div className="card tab-focus-outline-nested group" key={category}>
-            <Link href={`/categories/${category}`}>
-              <a className="no-underline hover:no-underline">
-                <div className="flex flex-col">
-                  <div className="overflow-hidden border-b border-ink-2 h-36 sm:h-52">
-                    <img
-                      src={latestPostThumbnails[category] ?? '/ogp.png'}
-                      alt={category}
-                      className="w-full h-full object-cover brightness-90 saturate-[1.1]"
-                    />
-                  </div>
-                  <div className="px-3 py-3">
-                    <Tag style={colorMap[category] ? { color: colorMap[category], borderColor: colorMap[category] } : undefined}>
-                      {capitalizeString(category)}
-                    </Tag>
-                  </div>
-                </div>
-              </a>
-            </Link>
-          </div>
+      <Head>
+        <title>Categories · Melon Sour</title>
+      </Head>
+      <BackLink href="/posts/1">All posts</BackLink>
+      <div className="mb-8 mt-1">
+        <PageTitle aside={`${categories.length} categories · ${total} posts`}>Categories</PageTitle>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+        {categories.map((category) => (
+          <Link href={`/categories/${category.name}`} key={category.name}>
+            <a className="tab-focus-outline group block overflow-hidden rounded-[14px] border border-ink-2 bg-surface transition-colors hover:border-ink-3">
+              <div className="aspect-[16/7] overflow-hidden bg-ink-1">
+                <img src={category.thumbnail ?? '/ogp.png'} alt="" loading="lazy" className="size-full object-cover" />
+              </div>
+              <div className="flex items-baseline justify-between gap-3 px-5 pb-1 pt-4">
+                <span className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="cat-dot size-3" style={{ background: category.color }} />
+                  <span className="font-display text-[22px] font-bold tracking-tight text-ink-6 group-hover:text-accent">
+                    {capitalizeString(category.name)}
+                  </span>
+                </span>
+                <span className="text-sm text-ink-4">
+                  {category.count} {category.count === 1 ? 'post' : 'posts'}
+                </span>
+              </div>
+              <p className="px-5 pb-4 text-sm text-ink-4">Latest: {category.latestTitle}</p>
+            </a>
+          </Link>
         ))}
       </div>
-      <Link href="/posts/1">
-        <a className="btn tab-focus-outline no-underline hover:no-underline text-sm">← View all posts</a>
-      </Link>
     </>
   )
 }

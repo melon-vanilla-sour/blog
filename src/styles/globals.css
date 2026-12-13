@@ -8,23 +8,28 @@
   font-display: swap;
 }
 
+/*
+ * "Studio Journal" theme.
+ * Dark is the default (no class on <html>); `.light` switches to the light palette.
+ */
 @theme {
-  /* Minimal-editorial ink ramp — see docs/design-papermod.md §4 */
-  /* Dark ramp is a true neutral gray (PaperMod-style), no color cast */
-  --color-ink-0: #171717; /* page background */
-  --color-ink-1: #262626; /* raised surface */
-  --color-ink-2: #404040; /* borders default */
-  --color-ink-3: #525252; /* borders hover / muted UI */
-  --color-ink-4: #a3a3a3; /* secondary text, ephemera */
-  --color-ink-5: #d4d4d4; /* body text */
-  --color-ink-6: #f5f5f5; /* headings, primary text */
-  /* Accent = ctp-blue (doc §7 decision, 2026-07-23). Referenced via var() so
-     it tracks the ctp-blue redefinition in .light automatically. */
-  --color-accent: var(--color-ctp-blue);
-  --color-accent-ink: var(--color-ink-0);
+  /* Neutral gray dark ramp */
+  --color-ink-0: #1a1a1a; /* page background */
+  --color-surface: #242424; /* cards, buttons, panels */
+  --color-ink-1: #2e2e2e; /* subtle fill: hover, image placeholders, inline code */
+  --color-ink-2: #333333; /* hairlines */
+  --color-ink-3: #474747; /* control borders */
+  --color-rule: #5a5a5a; /* section rules above lists */
+  --color-ink-4: #a8a8a8; /* secondary text: dates, counts, captions */
+  --color-ink-5: #d0d0d0; /* body text */
+  --color-ink-6: #ededed; /* headings, primary text */
 
-  /* Catppuccin Macchiato spectrum — sparing multi-hue highlight layer for
-     category/tag chips only (doc §7 decision, 2026-07-23: kept, not retired). */
+  /* Highlight for selected / active elements */
+  --color-accent: #8aadf4;
+  --color-accent-ink: #1a1a1a; /* text on an accent fill */
+  --color-accent-soft: rgb(138 173 244 / 0.16);
+
+  /* Catppuccin Macchiato spectrum: category colors and the About strip */
   --color-ctp-red:       #ed8796;
   --color-ctp-maroon:    #ee99a0;
   --color-ctp-peach:     #f5a97f;
@@ -40,26 +45,29 @@
   --color-ctp-flamingo:  #f0c6c6;
   --color-ctp-rosewater: #f4dbd6;
 
-  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
-  /* Mono retained for actual code (inline code, syntax-highlighted blocks) only */
+  --font-display: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  /* Mono only for actual code */
   --font-mono: "Commit Mono", "JetBrains Mono", "Cascadia Code", Menlo, Monaco, Consolas, "Hiragino Kaku Gothic ProN", "Noto Sans JP", monospace;
-  /* Site-wide default outside code and display headings */
-  --font-sans: "Open Sans Variable", "Open Sans", system-ui, sans-serif;
 }
 
-/* Light mode — inverted ink ramp, same signal accent */
 .light {
-  --color-ink-0: #f4f4f2;
-  --color-ink-1: #eae9e5;
-  --color-ink-2: #d4d3cf;
-  --color-ink-3: #a3a3a0;
-  --color-ink-4: #6b6b68;
-  --color-ink-5: #333330;
-  --color-ink-6: #111111;
-  /* --color-accent / --color-accent-ink not redefined here — they resolve
-     via var() against the ctp-blue/ink-0 values redefined below. */
+  --color-ink-0: #fafaf8;
+  --color-surface: #ffffff;
+  --color-ink-1: #ecebe6;
+  --color-ink-2: #e4e4e0;
+  --color-ink-3: #d6d6d0;
+  --color-rule: #17181c;
+  --color-ink-4: #5c5f66;
+  --color-ink-5: #3d4047;
+  --color-ink-6: #17181c;
 
-  /* Catppuccin Latte accent spectrum */
+  --color-accent: #2563eb;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e5edfd;
+
+  /* Catppuccin Latte spectrum */
   --color-ctp-red:       #d20f39;
   --color-ctp-maroon:    #e64553;
   --color-ctp-peach:     #fe640b;
@@ -81,61 +89,60 @@
     @apply bg-ink-0 text-ink-5 font-sans overflow-y-scroll;
   }
   body {
-    @apply bg-ink-0 text-ink-5 font-sans;
-    line-height: 1.65;
-    letter-spacing: -0.012em;
+    @apply bg-ink-0 text-ink-5 font-sans antialiased;
+    line-height: 1.55;
   }
   a {
-    @apply text-ink-6 hover:text-ink-4 underline transition-colors;
+    @apply text-ink-6 no-underline transition-colors hover:text-accent;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply text-ink-6 font-semibold;
+    @apply font-display text-ink-6;
   }
   hr {
     @apply border-ink-2;
   }
-  table {
-    @apply w-full border-collapse;
-  }
-  th {
-    @apply border border-ink-2 px-3 py-1 text-left text-ink-4 text-xs uppercase tracking-wider;
-  }
-  td {
-    @apply border border-ink-2 px-3 py-1 text-sm;
-  }
-  blockquote {
-    @apply border-l-4 border-ink-2 pl-4 text-ink-4 italic;
-  }
-  ul {
-    @apply list-disc;
-  }
-  ol {
-    @apply list-decimal;
-  }
 }
 
 @layer components {
-  .card {
-    @apply border border-ink-2 hover:border-ink-4 transition-colors cursor-pointer overflow-hidden;
-  }
-  .btn {
-    @apply border border-ink-2 text-ink-4 hover:border-ink-3 hover:bg-ink-1 hover:text-ink-6 px-3 py-1.5 transition-colors text-sm;
-  }
   .display-heading {
-    @apply font-display font-normal uppercase tracking-tight text-ink-6;
+    @apply font-display font-bold tracking-tight text-ink-6;
+    letter-spacing: -0.03em;
   }
-  .prose-tight {
-    letter-spacing: -0.015em;
+  /* Category pill: --cat is set inline to one of the --color-ctp-* values */
+  .cat-chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold;
+  }
+  .cat-chip,
+  .cat-pill,
+  .cat-pill:hover {
+    color: var(--cat);
+    background: color-mix(in srgb, var(--cat) 16%, transparent);
+  }
+  .light .cat-chip,
+  .light .cat-pill,
+  .light .cat-pill:hover {
+    color: color-mix(in srgb, var(--cat) 70%, black);
+    background: color-mix(in srgb, var(--cat) 12%, white);
+  }
+  .cat-dot {
+    @apply inline-block size-2 shrink-0 rounded-full;
+    background: var(--cat);
+  }
+  .tag-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-2 bg-surface px-3 min-h-8 text-[13px] text-ink-5 transition-colors hover:border-ink-3 hover:text-ink-6;
+  }
+  .back-link {
+    @apply inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:text-accent;
   }
   .tab-focus-outline:focus-visible {
     @apply outline-2 outline-accent outline-offset-2;
     outline-style: solid;
   }
-  .inline-code {
-    @apply bg-ink-1;
-  }
   .tab-focus-outline-nested:has(a:focus-visible) {
     @apply outline-2 outline-accent outline-offset-2;
     outline-style: solid;
+  }
+  .inline-code {
+    @apply rounded bg-ink-1;
   }
 }

@@ -1,5 +1,6 @@
-import '@fontsource/archivo-black'
-import '@fontsource-variable/open-sans'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/inter-tight'
+import '@fontsource-variable/source-serif-4'
 import '../styles/globals.css'
 import Main from '../components/layout/base'
 

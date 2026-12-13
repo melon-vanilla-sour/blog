@@ -1,75 +1,49 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useState, useEffect } from 'react'
-import { useTheme } from '../lib/useTheme'
 
-const SunIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="w-5 h-5">
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-  </svg>
-)
+import ThemeSwitch from './ThemeSwitch'
 
-const MoonIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-  </svg>
-)
+export const currentSection = (pathname: string) => {
+  if (pathname.includes('post') || pathname.includes('categories') || pathname.includes('tags')) return 'posts'
+  if (pathname.includes('projects')) return 'projects'
+  return 'about'
+}
 
 const Header = () => {
-  const [currentPage, setCurrentPage] = useState('')
   const router = useRouter()
-  const { isLight, toggle } = useTheme()
-
-  const pathName = () => {
-    if (
-      router.pathname.includes('post') ||
-      router.pathname.includes('categories') ||
-      router.pathname.includes('tags')
-    ) {
-      return 'posts'
-    }
-    if (router.pathname.includes('projects')) {
-      return 'projects'
-    }
-    return 'about'
-  }
-
-  useEffect(() => {
-    setCurrentPage(pathName())
-  }, [router])
+  const current = currentSection(router.pathname)
 
   const navLink = (href: string, label: string, page: string) => (
     <Link href={href}>
-      <a className={`px-3 py-1.5 text-sm transition-colors no-underline hover:no-underline ${
-        currentPage === page
-          ? 'text-ink-6 font-semibold underline underline-offset-4'
-          : 'text-ink-4 hover:text-ink-6 hover:bg-ink-1'
-      }`}>
+      <a
+        aria-current={current === page ? 'page' : undefined}
+        className={`tab-focus-outline px-3.5 py-2.5 text-[15px] font-medium ${
+          current === page
+            ? 'font-semibold text-accent underline decoration-2 underline-offset-[6px] hover:text-accent'
+            : 'text-ink-5 hover:text-ink-6'
+        }`}
+      >
         {label}
       </a>
     </Link>
   )
 
   return (
-    <header className="mb-6">
-      <div className="flex items-center py-2 gap-3">
-        <img src="/melon-sour.png" width="32" height="32" alt="Melon Sour" />
-        <span className="display-heading text-2xl leading-none">MELON SOUR</span>
-        <nav className="ml-auto hidden sm:flex items-center gap-1">
+    <header className="border-b border-ink-2">
+      <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
+        <Link href="/posts/1">
+          <a className="tab-focus-outline flex items-center gap-3 font-display text-[21px] font-extrabold tracking-tight text-ink-6 hover:text-ink-6">
+            <img src="/melon-sour.png" width="32" height="32" alt="" className="rounded-md [image-rendering:pixelated]" />
+            Melon Sour
+          </a>
+        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-0.5 sm:flex">
           {navLink('/about', 'About', 'about')}
           {navLink('/posts/1', 'Posts', 'posts')}
           {navLink('/projects', 'Projects', 'projects')}
-          <button
-            onClick={toggle}
-            className="ml-1 p-1.5 text-ink-4 hover:text-ink-6 hover:bg-ink-1 transition-colors tab-focus-outline"
-            aria-label="Toggle light/dark mode"
-          >
-            {isLight ? <MoonIcon /> : <SunIcon />}
-          </button>
+          <ThemeSwitch className="ml-2" />
         </nav>
       </div>
-      <div className="border-b border-ink-2" />
     </header>
   )
 }

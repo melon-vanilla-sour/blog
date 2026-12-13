@@ -1,5 +1,4 @@
 import { useRouter } from 'next/router'
-import Link from 'next/link'
 import ErrorPage from 'next/error'
 import Head from 'next/head'
 
@@ -8,7 +7,7 @@ import remarkGfm from 'remark-gfm'
 import remarkGemoji from 'remark-gemoji'
 import matter from 'gray-matter'
 
-import { capitalizeString, filterDraftPosts, getImageUrls, isInternalLink } from '../../lib/utils'
+import { filterDraftPosts, getImageUrls, isInternalLink } from '../../lib/utils'
 import { getCachedContent } from '../../lib/remoteMd'
 
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -19,7 +18,8 @@ import { MDXRemote } from 'next-mdx-remote'
 
 import dayjs from 'dayjs'
 
-import { Tag } from '../../components/deco'
+import { BackLink, CategoryChip, TagPill } from '../../components/deco'
+import { buildCategoryColorMap, readingMinutes } from '../../lib/taxonomy'
 
 export const getStaticPaths = async () => {
   let markdownContent = await getCachedContent()
@@ -49,7 +49,9 @@ export const getStaticProps = async ({ params }: { params: { slug: string } }) =
   const markdownSource = await serialize(content, {
     mdxOptions: { remarkPlugins: [remarkUnwrapImages, remarkGfm, remarkGemoji] },
   })
-  const createdString = dayjs(created).format('YYYY-MM-DD')
+  const createdString = dayjs(created).format('DD MMM YYYY')
+  const categoryColor = buildCategoryColorMap(markdownContent)[category] ?? null
+  const minutes = readingMinutes(content)
   const thumbnail = getImageUrls(content) ? getImageUrls(content)[0] : null
 
   const h2Regex = /^## (.*)$/gm
@@ -60,7 +62,7 @@ export const getStaticProps = async ({ params }: { params: { slug: string } }) =
   }
 
   return {
-    props: { toc: tableOfContents, post: markdownSource, slug, title, category, tags, created: createdString, thumbnail },
+    props: { toc: tableOfContents, post: markdownSource, slug, title, category, categoryColor, tags, created: createdString, minutes, thumbnail },
   }
 }
 
@@ -82,9 +84,9 @@ const CodeBlock = ({ language, children, ...props }) => {
     },
   }
   return (
-    <div className="mb-6 overflow-hidden border border-ink-2">
-      <div className="flex items-center bg-ink-1 px-3 py-1.5">
-        <span className="text-ink-4 text-xs uppercase tracking-wide">{language}</span>
+    <div className="mb-8 overflow-hidden rounded-xl border border-ink-2 font-sans">
+      <div className="flex items-center bg-[#1f1f1f] px-4 py-2">
+        <span className="text-xs font-medium text-[#a8a8a8]">{language}</span>
       </div>
       <SyntaxHighlighter
         {...props}
@@ -99,7 +101,7 @@ const CodeBlock = ({ language, children, ...props }) => {
   )
 }
 
-const Post = ({ toc, post, slug, title, category, tags, created, thumbnail }) => {
+const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, minutes, thumbnail }) => {
   const router = useRouter()
   if (!router.isFallback && !slug) {
     return <ErrorPage statusCode={404} />
@@ -107,69 +109,91 @@ const Post = ({ toc, post, slug, title, category, tags, created, thumbnail }) =>
 
   const components = {
     h2: ({ children, ...props }) => (
-      <h2 id={String(children)} className="prose-tight text-xl font-bold text-ink-6 mb-5 mt-6 text-left" {...props}>
+      <h2 id={String(children)} className="mb-4 mt-12 font-display text-[28px] font-bold leading-tight tracking-tight text-ink-6" {...props}>
         {children}
       </h2>
     ),
     h3: ({ children, ...props }) => (
-      <h3 className="prose-tight text-lg font-bold text-ink-6 mb-4 mt-4 text-left" {...props}>
+      <h3 className="mb-3 mt-8 font-display text-[22px] font-semibold leading-snug tracking-tight text-ink-6" {...props}>
         {children}
       </h3>
     ),
     p: ({ children, ...props }) => (
-      <p className="prose-tight text-ink-5 text-base leading-relaxed mb-5" {...props}>{children}</p>
+      <p className="mb-6" {...props}>
+        {children}
+      </p>
     ),
     a: ({ node, href, ...props }) => (
       <a
-        className="text-ink-6 hover:text-ink-4 font-medium underline"
+        className="text-accent underline decoration-1 underline-offset-[3px] hover:decoration-2"
         target={isInternalLink(href) ? '_self' : '_blank'}
         href={href}
         {...props}
       />
     ),
     ul: ({ children, ...props }) => (
-      <ul className="prose-tight list-disc pl-5 mb-5 text-base text-ink-5 space-y-1" {...props}>{children}</ul>
+      <ul className="mb-6 list-disc space-y-1.5 pl-6" {...props}>
+        {children}
+      </ul>
     ),
-    li: ({ children, ...props }) => (
-      <li className="leading-relaxed" {...props}>{children}</li>
-    ),
+    li: ({ children, ...props }) => <li {...props}>{children}</li>,
     ol: ({ children, ...props }) => (
-      <ol className="prose-tight list-decimal pl-5 mb-5 text-base text-ink-5 space-y-1" {...props}>{children}</ol>
+      <ol className="mb-6 list-decimal space-y-1.5 pl-6" {...props}>
+        {children}
+      </ol>
     ),
+    // Every image, including the first, sits at the full width of the text column
     img: ({ node, src, alt, ...props }) => (
-      <img
-        src={src}
-        alt={alt}
-        className="max-h-[600px] object-contain mb-5 mx-auto block"
-        {...props}
-      />
+      <img src={src} alt={alt} loading="lazy" className="mb-8 mt-2 block h-auto w-full rounded-xl bg-ink-1" {...props} />
     ),
     code: ({ node, inline, className, children, ...props }) => {
       const match = /language-(\w+)/.exec(className || '')
       if (!inline && match) {
-        return <CodeBlock language={match[1]} {...props}>{children}</CodeBlock>
+        return (
+          <CodeBlock language={match[1]} {...props}>
+            {children}
+          </CodeBlock>
+        )
       }
       return (
-        <code className="inline-code text-ink-6 text-xs px-1.5 py-0.5 font-mono" {...props}>
+        <code className="inline-code px-1.5 py-0.5 font-mono text-[0.85em] text-ink-6" {...props}>
           {children}
         </code>
       )
     },
     blockquote: ({ children, ...props }) => (
-      <blockquote className="prose-tight border-l-4 border-ink-2 pl-4 text-ink-4 italic mb-5" {...props}>
+      <blockquote className="mb-6 border-l-2 border-ink-3 pl-5 italic text-ink-4" {...props}>
         {children}
       </blockquote>
     ),
     table: ({ children, ...props }) => (
-      <div className="overflow-x-auto mb-5">
-        <table className="w-full border-collapse text-sm" {...props}>{children}</table>
+      <div className="mb-8 overflow-x-auto rounded-xl border border-ink-2 font-sans">
+        <table className="w-full border-collapse text-sm" {...props}>
+          {children}
+        </table>
       </div>
     ),
-    thead: ({ children, ...props }) => <thead className="bg-ink-1" {...props}>{children}</thead>,
+    thead: ({ children, ...props }) => (
+      <thead className="bg-ink-1" {...props}>
+        {children}
+      </thead>
+    ),
     tbody: ({ children, ...props }) => <tbody {...props}>{children}</tbody>,
-    tr: ({ children, ...props }) => <tr className="border-b border-ink-2" {...props}>{children}</tr>,
-    th: ({ children, ...props }) => <th className="border border-ink-2 px-3 py-1.5 text-left text-xs uppercase tracking-wider text-ink-4" {...props}>{children}</th>,
-    td: ({ children, ...props }) => <td className="border border-ink-2 px-3 py-1.5 text-xs text-ink-5" {...props}>{children}</td>,
+    tr: ({ children, ...props }) => (
+      <tr className="border-b border-ink-2 last:border-0" {...props}>
+        {children}
+      </tr>
+    ),
+    th: ({ children, ...props }) => (
+      <th className="px-4 py-2 text-left font-semibold text-ink-6" {...props}>
+        {children}
+      </th>
+    ),
+    td: ({ children, ...props }) => (
+      <td className="px-4 py-2 text-ink-5" {...props}>
+        {children}
+      </td>
+    ),
   }
 
   return (
@@ -182,38 +206,35 @@ const Post = ({ toc, post, slug, title, category, tags, created, thumbnail }) =>
         {thumbnail && <meta property="og:image" content={thumbnail} key="ogImage" />}
       </Head>
 
-      {/* Title + metadata */}
-      <div className="mb-8">
-        {title && <h1 className="display-heading text-3xl sm:text-5xl leading-tight mb-3">{title}</h1>}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-4">
-          <span>{created}</span>
+      <article className="mx-auto max-w-[720px]">
+        <header className="mb-10">
+          <BackLink href="/posts/1">All posts</BackLink>
           {category && (
-            <>
-              <span aria-hidden="true">·</span>
-              <Link href={`/categories/${category}`}>
-                <a className="text-ink-4 hover:text-ink-6 no-underline">{capitalizeString(category)}</a>
-              </Link>
-            </>
+            <div className="mt-2">
+              <CategoryChip category={category} color={categoryColor} href={`/categories/${category}`} />
+            </div>
           )}
-          {tags && tags.length > 0 && (
-            <span className="flex flex-wrap gap-1.5 ml-1">
-              {tags.map((tag) => (
-                <Tag key={tag}>{tag}</Tag>
-              ))}
-            </span>
-          )}
+          {title && <h1 className="display-heading mb-5 mt-3.5 text-[34px] leading-[1.08] sm:text-5xl">{title}</h1>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-ink-2 py-4 text-sm text-ink-4">
+            <span>{created}</span>
+            <span aria-hidden="true">·</span>
+            <span>{minutes} min read</span>
+          </div>
+        </header>
+
+        <div className="font-serif text-lg leading-[1.7] text-ink-5 sm:text-[19px]">
+          <MDXRemote {...post} components={components} />
         </div>
-      </div>
 
-      <div className="text-sm leading-relaxed">
-        <MDXRemote {...post} components={components} />
-      </div>
-
-      <div className="mt-8 pt-6 border-t border-ink-2">
-        <Link href="/posts/1">
-          <a className="btn tab-focus-outline no-underline hover:no-underline text-sm">← View all posts</a>
-        </Link>
-      </div>
+        {tags && tags.length > 0 && (
+          <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-ink-2 pt-5 text-sm">
+            <span className="mr-1 font-semibold text-ink-6">Tags</span>
+            {tags.map((tag) => (
+              <TagPill key={tag} name={tag} href={`/tags/${tag}`} />
+            ))}
+          </div>
+        )}
+      </article>
     </>
   )
 }

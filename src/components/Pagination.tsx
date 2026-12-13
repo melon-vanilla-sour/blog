@@ -1,39 +1,41 @@
 import Link from 'next/link'
 
+const box = 'tab-focus-outline flex h-11 items-center justify-center rounded-[10px] text-[15px] font-semibold'
+
 const Pagination = ({ totalPages, currentPage }: { totalPages: number; currentPage: number }) => {
   const current = Number(currentPage)
+  if (totalPages <= 1) return null
 
   const edgeLink = (label: string, page: number, enabled: boolean) =>
     enabled ? (
       <Link href={`/posts/${page}`}>
-        <a className="tab-focus-outline px-2 h-8 leading-8 text-sm text-ink-4 hover:text-ink-6 transition-colors no-underline hover:no-underline">
-          {label}
-        </a>
+        <a className={`${box} border border-ink-3 bg-surface px-4 text-ink-6 hover:border-ink-4`}>{label}</a>
       </Link>
-    ) : (
-      <span className="px-2 h-8 leading-8 text-sm text-ink-2 select-none">{label}</span>
-    )
+    ) : null
 
   return (
-    <div className="flex justify-center items-center gap-2 mt-8">
-      {edgeLink('‹ Prev', current - 1, current > 1)}
+    <nav aria-label="Pagination" className="mt-10 flex flex-wrap items-center justify-center gap-2">
+      {edgeLink('← Prev', current - 1, current > 1)}
       {[...Array(totalPages)].map((_, index) => {
         const page = index + 1
         const isActive = page === current
         return (
-          <Link href={`/posts/${page}`} key={index}>
-            <a className={`tab-focus-outline inline-block w-8 h-8 leading-8 text-center text-sm no-underline hover:no-underline transition-colors ${
-              isActive
-                ? 'bg-ink-6 text-ink-0 font-semibold'
-                : 'border border-ink-2 text-ink-4 hover:border-ink-3 hover:text-ink-6'
-            }`}>
+          <Link href={`/posts/${page}`} key={page}>
+            <a
+              aria-current={isActive ? 'page' : undefined}
+              className={`${box} w-11 ${
+                isActive
+                  ? 'bg-accent text-accent-ink hover:text-accent-ink'
+                  : 'border border-ink-3 bg-surface text-ink-6 hover:border-ink-4'
+              }`}
+            >
               {page}
             </a>
           </Link>
         )
       })}
-      {edgeLink('Next ›', current + 1, current < totalPages)}
-    </div>
+      {edgeLink('Next →', current + 1, current < totalPages)}
+    </nav>
   )
 }
 

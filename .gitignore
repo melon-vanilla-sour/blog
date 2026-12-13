@@ -9,3 +9,4 @@ trace
 
 robots.txt
 sitemap*.xml
+.wrangler/
