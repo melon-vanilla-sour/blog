@@ -4,7 +4,7 @@ function Projects() {
   return (
     <>
       <h1 className="display-heading text-4xl sm:text-5xl mt-4 mb-2">Projects</h1>
-      <p className="text-ink-4 mb-6">Things I've built and shipped.</p>
+      <p className="text-ink-4 mb-6">Things I've made</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <MediumCard
           link="/post/holoview"
