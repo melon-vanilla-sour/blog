@@ -143,9 +143,9 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
         {children}
       </ol>
     ),
-    // Every image, including the first, sits at the full width of the text column
+    // Images fill the text column at most, and are capped at 600px tall
     img: ({ node, src, alt, ...props }) => (
-      <img src={src} alt={alt} loading="lazy" className="mb-8 mt-2 block h-auto w-full rounded-xl bg-ink-1" {...props} />
+      <img src={src} alt={alt} loading="lazy" className="mx-auto mb-8 mt-2 block h-auto max-h-[600px] w-auto max-w-full rounded-xl" {...props} />
     ),
     code: ({ node, inline, className, children, ...props }) => {
       const match = /language-(\w+)/.exec(className || '')
