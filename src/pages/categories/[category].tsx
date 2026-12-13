@@ -30,7 +30,6 @@ function Category({ category, posts, taxonomy }) {
       </Head>
       <PostIndex
         title="Posts"
-        intro="Reviews, build logs and Blender experiments, newest first."
         countLabel={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} in ${capitalizeString(category)}`}
         taxonomy={taxonomy}
         selectedCategory={category}

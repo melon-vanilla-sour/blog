@@ -60,7 +60,6 @@ const PopularTags = ({ taxonomy }: { taxonomy: Taxonomy }) => (
 /* The front-page layout shared by the posts, category and tag lists. */
 const PostIndex = ({
   title,
-  intro,
   countLabel,
   taxonomy,
   selectedCategory,
@@ -68,7 +67,6 @@ const PostIndex = ({
   footer,
 }: {
   title: React.ReactNode
-  intro?: React.ReactNode
   countLabel: string
   taxonomy: Taxonomy
   selectedCategory?: string
@@ -76,8 +74,9 @@ const PostIndex = ({
   footer?: React.ReactNode
 }) => (
   <div className="mx-auto max-w-[816px]">
-    <PageTitle aside={countLabel}>{title}</PageTitle>
-    {intro && <p className="mb-7 mt-2 font-serif text-[19px] text-ink-5">{intro}</p>}
+    <div className="mb-7">
+      <PageTitle aside={countLabel}>{title}</PageTitle>
+    </div>
     <CategoryFilter taxonomy={taxonomy} selected={selectedCategory} />
     <PopularTags taxonomy={taxonomy} />
     <div className="border-t border-rule">

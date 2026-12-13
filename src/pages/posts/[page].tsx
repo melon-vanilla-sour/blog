@@ -30,7 +30,6 @@ function Posts({ posts, totalPages, currentPage, taxonomy }) {
   return (
     <PostIndex
       title="Posts"
-      intro="Reviews, build logs and Blender experiments, newest first."
       countLabel={`${taxonomy.total} posts`}
       taxonomy={taxonomy}
       posts={posts}

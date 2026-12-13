@@ -1,4 +1,5 @@
 import { useRouter } from 'next/router'
+import Link from 'next/link'
 import ErrorPage from 'next/error'
 import Head from 'next/head'
 
@@ -234,6 +235,14 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
             ))}
           </div>
         )}
+
+        <div className={`${tags && tags.length > 0 ? 'mt-8' : 'mt-12 border-t border-ink-2 pt-8'}`}>
+          <Link href="/posts/1">
+            <a className="tab-focus-outline inline-flex min-h-11 items-center rounded-[10px] border border-ink-3 bg-surface px-5 text-[15px] font-semibold text-ink-6 hover:border-ink-4 hover:text-ink-6">
+              ← All posts
+            </a>
+          </Link>
+        </div>
       </article>
     </>
   )
