@@ -85,7 +85,7 @@ const CodeBlock = ({ language, children, ...props }) => {
     },
   }
   return (
-    <div className="mb-8 overflow-hidden rounded-xl border border-ink-2 font-sans">
+    <div className="mb-8 overflow-hidden rounded-xl border border-ink-2 font-sans text-[0.85em]">
       <div className="flex items-center bg-[#1f1f1f] px-4 py-2">
         <span className="text-xs font-medium text-[#a8a8a8]">{language}</span>
       </div>
@@ -216,10 +216,17 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
             </div>
           )}
           {title && <h1 className="display-heading mb-5 mt-3.5 text-[34px] leading-[1.08] sm:text-5xl">{title}</h1>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-ink-2 py-4 text-sm text-ink-4">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-ink-2 py-3.5 text-sm text-ink-4">
             <span>{created}</span>
             <span aria-hidden="true">·</span>
             <span>{minutes} min read</span>
+            {tags && tags.length > 0 && (
+              <span className="flex flex-wrap gap-1.5 sm:ml-auto">
+                {tags.map((tag) => (
+                  <TagPill key={tag} name={tag} href={`/tags/${tag}`} />
+                ))}
+              </span>
+            )}
           </div>
         </header>
 
@@ -227,16 +234,7 @@ const Post = ({ toc, post, slug, title, category, categoryColor, tags, created, 
           <MDXRemote {...post} components={components} />
         </div>
 
-        {tags && tags.length > 0 && (
-          <div className="mt-12 flex flex-wrap items-center gap-2 border-t border-ink-2 pt-5 text-sm">
-            <span className="mr-1 font-semibold text-ink-6">Tags</span>
-            {tags.map((tag) => (
-              <TagPill key={tag} name={tag} href={`/tags/${tag}`} />
-            ))}
-          </div>
-        )}
-
-        <div className={`${tags && tags.length > 0 ? 'mt-8' : 'mt-12 border-t border-ink-2 pt-8'}`}>
+        <div className="mt-12 border-t border-ink-2 pt-8">
           <Link href="/posts/1">
             <a className="tab-focus-outline inline-flex min-h-11 items-center rounded-[10px] border border-ink-3 bg-surface px-5 text-[15px] font-semibold text-ink-6 hover:border-ink-4 hover:text-ink-6">
               ← All posts
