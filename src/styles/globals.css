@@ -112,17 +112,28 @@
   .cat-chip {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold;
   }
+  /* Outline style: the colour is only in the text and a soft border, no fill */
   .cat-chip,
   .cat-pill,
   .cat-pill:hover {
-    color: var(--cat);
-    background: color-mix(in srgb, var(--cat) 16%, transparent);
+    color: color-mix(in srgb, var(--cat) 75%, white);
+    background: transparent;
   }
   .light .cat-chip,
   .light .cat-pill,
   .light .cat-pill:hover {
-    color: color-mix(in srgb, var(--cat) 70%, black);
-    background: color-mix(in srgb, var(--cat) 12%, white);
+    color: var(--cat);
+  }
+  .cat-chip {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  }
+  .cat-pill {
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
+  /* Selected filter: full-colour 2px outline (1px border + 1px inset ring, so the size doesn't shift) */
+  .cat-pill[aria-current='page'] {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
   }
   .cat-dot {
     @apply inline-block size-2 shrink-0 rounded-full;

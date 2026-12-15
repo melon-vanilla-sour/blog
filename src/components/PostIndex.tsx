@@ -19,7 +19,7 @@ const CategoryFilter = ({ taxonomy, selected }: { taxonomy: Taxonomy; selected?:
         aria-current={isSelected ? 'page' : undefined}
         className={`tab-focus-outline inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
           color
-            ? `cat-pill ${isSelected ? 'border-current' : 'border-transparent hover:opacity-80'}`
+            ? `cat-pill ${isSelected ? '' : 'hover:opacity-80'}`
             : isSelected
               ? 'border-ink-6 bg-surface text-ink-6 hover:text-ink-6'
               : 'border-ink-3 bg-surface text-ink-6 hover:border-ink-4 hover:text-ink-6'
